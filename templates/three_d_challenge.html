@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Your bank wants to check it is you</h1>
+<form id="challenge" method="post" action="{{ three_d.acsUrl }}">
+  <input type="hidden" name="creq" value="{{ three_d.cReq }}">
+  <button>Continue to your bank</button>
+</form>
+<script>document.getElementById("challenge").submit()</script>
+{% endblock %}

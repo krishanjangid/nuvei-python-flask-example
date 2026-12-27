@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>New order</h1>
+<form method="post" action="/checkout">
+  <label>Amount in USD <input name="amount" value="151.00" inputmode="decimal" required></label>
+  <label>Test card
+    <select name="card">
+      {% for name, card in cards %}<option value="{{ name }}">{{ card[0] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button>Pay now</button>
+  <button formaction="/authorize">Authorize only</button>
+  <button formaction="/save-card">Pay and save the card</button>
+  <button formaction="/3ds">Pay with 3D Secure</button>
+</form>
+<p><small>The two 3D Secure cards need an amount of at least 150 and the last button.</small></p>
+<h2>Latest orders</h2>
+{% if orders %}
+<table>
+  <tr><th>Order</th><th>Type</th><th>Amount</th><th>Status</th></tr>
+  {% for order in orders %}
+  <tr><td><a href="/orders/{{ order.id }}">{{ order.id }}</a></td><td>{{ order.kind }}</td><td>{{ order.amount }} {{ order.currency }}</td><td>{{ order.status }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p>No orders yet.</p>{% endif %}
+{% endblock %}

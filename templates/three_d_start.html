@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Checking your card</h1>
+<form id="pay" method="post" action="/3ds/{{ order.id }}/pay">
+  <input type="hidden" name="methodCompletionInd" value="U">
+  <input type="hidden" name="javaEnabled" value="FALSE">
+  <input type="hidden" name="javaScriptEnabled" value="TRUE">
+  <input type="hidden" name="language">
+  <input type="hidden" name="colorDepth">
+  <input type="hidden" name="screenHeight">
+  <input type="hidden" name="screenWidth">
+  <input type="hidden" name="timeZone">
+  <input type="hidden" name="userAgent">
+</form>
+{% if three_d.methodUrl %}
+<iframe name="fingerprint" title="Card issuer check" hidden></iframe>
+<form id="fingerprint" method="post" action="{{ three_d.methodUrl }}" target="fingerprint">
+  <input type="hidden" name="threeDSMethodData" value="{{ three_d.methodPayload }}">
+</form>
+{% endif %}
+<script>
+  const pay = document.getElementById("pay")
+  pay.elements.language.value = navigator.language
+  pay.elements.colorDepth.value = screen.colorDepth
+  pay.elements.screenHeight.value = screen.height
+  pay.elements.screenWidth.value = screen.width
+  pay.elements.timeZone.value = new Date().getTimezoneOffset()
+  pay.elements.userAgent.value = navigator.userAgent
+
+  let sent = false
+  const send = (completed) => {
+    if (sent) return
+    sent = true
+    pay.elements.methodCompletionInd.value = completed
+    pay.submit()
+  }
+
+  const fingerprint = document.getElementById("fingerprint")
+  if (fingerprint) {
+    // Nuvei's rule: "Y" if the issuer answers within ten seconds, "N" if not, "U" if there was no check.
+    addEventListener("message", (event) => {
+      if (event.origin === location.origin && event.data === "3ds-method-done") send("Y")
+    })
+    setTimeout(() => send("N"), 10000)
+    fingerprint.submit()
+  } else {
+    send("U")
+  }
+</script>
+{% endblock %}

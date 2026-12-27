@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Disputes{% endblock %}
+{% block content %}
+<h1>Disputes</h1>
+{% if disputes %}
+<table>
+  <tr><th>Event</th><th>Your ID</th><th>Amount</th><th>Status</th><th>Reason</th><th>Answer before</th></tr>
+  {% for dispute in disputes %}
+  <tr><td>{{ dispute.event_type }}</td><td>{{ dispute.client_unique_id }}</td><td>{{ dispute.amount }} {{ dispute.currency }}</td><td>{{ dispute.status }}</td><td>{{ dispute.reason }}</td><td>{{ dispute.due_date }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p>No disputes. They arrive at <code>/webhooks/events</code>.</p>{% endif %}
+{% endblock %}

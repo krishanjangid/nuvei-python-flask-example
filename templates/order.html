@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.id }}{% endblock %}
+{% block content %}
+<h1>Order {{ order.id }}: <span id="status">{{ order.status }}</span></h1>
+{% if order.message %}<p class="note">{{ order.message }}</p>{% endif %}
+<table>
+  <tr><th>Amount</th><td>{{ order.amount }} {{ order.currency }}</td></tr>
+  <tr><th>Type</th><td>{{ order.kind }}</td></tr>
+  <tr><th>Your ID</th><td>{{ order.client_unique_id }}</td></tr>
+  <tr><th>Nuvei's transaction ID</th><td>{{ order.nuvei_transaction_id }}</td></tr>
+</table>
+{% if "settle" in allowed %}<form class="inline" method="post" action="/orders/{{ order.id }}/settle"><button>Settle</button></form>{% endif %}
+{% if "void" in allowed %}<form class="inline" method="post" action="/orders/{{ order.id }}/void"><button>Void</button></form>{% endif %}
+{% if "refund" in allowed %}<form class="inline" method="post" action="/orders/{{ order.id }}/refund"><input name="amount" value="{{ left }}" aria-label="Amount to refund" size="8"> <button>Refund</button></form>{% endif %}
+{% if "charge-again" in allowed %}<form class="inline" method="post" action="/orders/{{ order.id }}/charge-again"><input name="amount" value="5.00" aria-label="Amount to charge" size="8"> <button>Charge the saved card</button></form>{% endif %}
+{% if "lookup" in allowed %}<form class="inline" method="post" action="/orders/{{ order.id }}/lookup"><button>Look it up at Nuvei</button></form>{% endif %}
+{% if actions %}
+<h2>Settles, voids and refunds</h2>
+<table>
+  <tr><th>Type</th><th>Amount</th><th>Status</th><th>Nuvei's transaction ID</th><th>Message</th></tr>
+  {% for action in actions %}
+  <tr><td>{{ action.kind }}</td><td>{{ action.amount }}</td><td>{{ action.status }}</td><td>{{ action.nuvei_transaction_id }}</td><td>{{ action.message }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

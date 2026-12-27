@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=9.0,<10
+respx>=0.23,<0.24
+ruff>=0.17,<0.18
